@@ -20,6 +20,7 @@
   --mf-royal-600: #153d72;
   --mf-royal-hover-400: #2664ae;
   --mf-royal-hover-550: #194886;
+  --mf-accent-soft: #e6effa;
 
   --mf-solid-white: #ffffff;
   --mf-alabaster-50: #f7fafe;
@@ -61,6 +62,33 @@
   --mf-h-toolbar: 36px;
   --mf-h-form: 40px;
   --mf-h-touch: 44px;
+  --mf-focus-ring: 0 0 0 3px rgba(31, 86, 152, 0.24);
+
+  /* Specular Rim & Frosted Glass Surfaces */
+  --mf-stage-gradient:
+    radial-gradient(circle 580px at 8% -10%, rgba(24, 66, 122, 0.48), transparent 72%),
+    radial-gradient(circle 520px at 94% 12%, rgba(18, 52, 98, 0.44), transparent 72%),
+    radial-gradient(circle 600px at 22% 96%, rgba(22, 60, 110, 0.40), transparent 72%),
+    linear-gradient(155deg, #051122 0%, #091d38 48%, #040d1b 100%);
+  --mf-shell-bg: linear-gradient(155deg, rgba(247, 250, 254, 0.82) 0%, rgba(232, 240, 249, 0.70) 100%);
+  --mf-navy-rail-bg: linear-gradient(180deg, rgba(10, 27, 54, 0.88) 0%, rgba(6, 18, 38, 0.92) 100%);
+  --mf-pill-track-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(242, 247, 253, 0.64) 100%);
+  --mf-pill-thumb-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(247, 250, 254, 0.92) 100%);
+  --mf-floating-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(242, 247, 253, 0.74) 100%);
+  --mf-cta-bg: linear-gradient(145deg, rgba(31, 86, 152, 0.92) 0%, rgba(21, 61, 114, 0.96) 100%);
+  --mf-cta-bg-hover: linear-gradient(145deg, rgba(38, 100, 174, 0.95) 0%, rgba(25, 72, 134, 0.98) 100%);
+  --mf-specular-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(255, 255, 255, 0.14) 42%,
+    rgba(255, 255, 255, 0.42) 100%
+  );
+  --mf-cta-specular-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.50) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
 
   /* Typography */
   --mf-font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;

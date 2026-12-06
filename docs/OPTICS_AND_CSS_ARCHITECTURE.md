@@ -102,6 +102,7 @@ A notorious browser bug occurs when an outer rounded app shell uses `overflow: h
 **Exact Fix (Mandatory):**
 1. Always set **`overflow: clip`** on `.mf-shell` (clips painted corners cleanly WITHOUT creating a scroll container, so `position: sticky` keeps working!).
 2. On viewports `<= 1024px` where `.mf-sidebar` collapses, explicitly set `border-radius: 13px 13px 0 0` (`14px` shell minus `1px` border) on `.mf-topbar` so composited backdrop layers never bleed sharp pixels past the top corners.
+3. **Avoid Trapping `position: fixed` Descendants:** In CSS, placing `backdrop-filter` directly on a shell wrapper creates a containing block that traps nested `position: fixed` modals or floating docks inside the shell instead of the viewport. When fixed overlays live inside your app shell (e.g., React/Next.js layouts), move `backdrop-filter` and the frosted fill onto `.mf-shell::before { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; }` and keep direct children at `z-index: 1`.
 
 ---
 
