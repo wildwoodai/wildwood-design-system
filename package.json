@@ -1,7 +1,7 @@
 {
   "name": "@wildwoodai/midnight-frosted-ui",
-  "version": "1.0.0",
-  "description": "Midnight Navy · Frosted Glassmorphism UI system with low monochrome Convex Squircle refraction, concentric corner parity, strict bilateral symmetry, working HTML demos, and an automated LLM conformance linter.",
+  "version": "1.1.0",
+  "description": "Midnight Navy · Frosted Glassmorphism UI design system, LLM enforcement heuristics, static conformance linter, live headless-Chrome computed-DOM auditor, working HTML demos, and bundled AI agent skills (MIT).",
   "license": "MIT",
   "type": "module",
   "main": "./src/convex-squircle-refract.js",
@@ -12,11 +12,17 @@
     "./tokens": "./tokens/tokens.json"
   },
   "bin": {
-    "audit-midnight-frosted": "./bin/audit-design-system.mjs"
+    "audit-midnight-frosted": "./bin/audit-design-system.mjs",
+    "audit-ui-dom": "./bin/audit-ui-dom.mjs",
+    "ui-craft-enforcer": "./bin/audit-ui-dom.mjs"
   },
   "scripts": {
     "audit": "node ./bin/audit-design-system.mjs --strict ./src ./index.html ./demos",
-    "test": "node ./bin/audit-design-system.mjs --self-test && npm run audit"
+    "audit:static": "node ./bin/audit-design-system.mjs --strict ./src ./index.html ./demos",
+    "audit:dom": "node ./bin/audit-ui-dom.mjs",
+    "test:static": "node ./bin/audit-design-system.mjs --self-test && npm run audit:static",
+    "test:dom": "node ./bin/audit-ui-dom.mjs --self-test",
+    "test": "npm run test:static && npm run test:dom"
   },
   "keywords": [
     "design-system",
@@ -26,9 +32,22 @@
     "svg-filters",
     "refraction",
     "concentric-corners",
+    "css-symmetry",
+    "visual-qa",
+    "headless-chrome",
+    "cdp",
     "llm-design-adherence",
+    "ai-agent-skill",
     "antigravity"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wildwoodai/midnight-frosted-ui.git"
+  },
+  "homepage": "https://wildwoodai.github.io/midnight-frosted-ui/",
+  "bugs": {
+    "url": "https://github.com/wildwoodai/midnight-frosted-ui/issues"
+  },
   "engines": {
     "node": ">=20.0.0"
   }

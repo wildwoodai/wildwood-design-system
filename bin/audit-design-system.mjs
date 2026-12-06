@@ -18,7 +18,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-// Permanently banned legacy hexes (matches MPOP_FORBIDDEN_LEGACY_HEXES)
+// Permanently banned legacy hexes
 const FORBIDDEN_LEGACY_HEXES = [
   '#3730a3', '#312e81', '#27227a', '#4f46e5', '#eef2ff', '#c7d2fe',
   '#f43f5e', '#e11d48', '#f97316',
@@ -115,8 +115,9 @@ export function auditContent(filePath, content, options = {}) {
   };
 
   const isDesignTokenDefinitionFile =
-    relPath.endsWith('packages/core/src/design-system.ts') ||
-    relPath.endsWith('packages/core/src/design-system.test.ts') ||
+    relPath.endsWith('tokens/tokens.json') ||
+    relPath.endsWith('design-system.ts') ||
+    relPath.endsWith('design-system.test.ts') ||
     relPath.includes('.test.');
 
   // Rule 1: LEGACY_HEX_ZERO
@@ -128,7 +129,7 @@ export function auditContent(filePath, content, options = {}) {
         // Ensure hex boundary (not part of 8-digit hex if different)
         const after = lower[idx + hex.length] || '';
         if (!/[0-9a-f]/i.test(after)) {
-          add('ERROR', 'LEGACY_HEX_ZERO', lineNumberAt(content, idx), `Forbidden legacy hex ${hex} found (banned by GEMINI.md Law 1).`);
+          add('ERROR', 'LEGACY_HEX_ZERO', lineNumberAt(content, idx), `Forbidden legacy hex ${hex} found (banned by Midnight Frosted UI palette rules).`);
         }
         idx = lower.indexOf(hex, idx + hex.length);
       }
@@ -148,7 +149,7 @@ export function auditContent(filePath, content, options = {}) {
           'ERROR',
           'NO_RGB_CHROMATIC_ABERRATION',
           lineNumberAt(content, fm.index),
-          'RGB channel-splitting <feColorMatrix> detected. GEMINI.md Law 4 mandates Low Monochrome Refraction with ZERO color-changing chromatic aberration.'
+          'RGB channel-splitting <feColorMatrix> detected. Midnight Frosted UI mandates Low Monochrome Refraction with ZERO color-changing chromatic aberration.'
         );
       }
     }
@@ -176,7 +177,7 @@ export function auditContent(filePath, content, options = {}) {
   // Rule 3: NO_THICK_GLASS_BEVEL (> 2px border on glass/frosted/dock/pill classes)
   const glassSelRe = /(frosted|glass|pill|dock|shell|btn-primary|btn-navy)/i;
   for (const blk of blocks) {
-    if (glassSelRe.test(blk.selector) && !/mpop-accordion/i.test(blk.selector)) {
+    if (glassSelRe.test(blk.selector) && !/accordion/i.test(blk.selector)) {
       const borderRe = /border(?:-(?:top|right|bottom|left))?(?:-width)?\s*:\s*([0-9.]+)px/gi;
       let bm;
       while ((bm = borderRe.exec(blk.body)) !== null) {
@@ -186,7 +187,7 @@ export function auditContent(filePath, content, options = {}) {
             'ERROR',
             'NO_THICK_GLASS_BEVEL',
             lineNumberAt(content, blk.bodyOffset + bm.index),
-            `Border width ${px}px on "${blk.selector}" violates GEMINI.md Law 4 (paper-thin 1px specular rim only; never thick glass bevels).`
+            `Border width ${px}px on "${blk.selector}" violates paper-thin 1px specular rim rule (never thick glass bevels > 2px).`
           );
         }
       }
@@ -220,7 +221,7 @@ export function auditContent(filePath, content, options = {}) {
             'ERROR',
             'CONCENTRIC_DOCK_PARITY',
             lineNumberAt(content, blk.bodyOffset + rm.index),
-            `Floating dock selector "${blk.selector}" uses border-radius: ${raw}. GEMINI.md Law 2 mandates concentric 9999px capsule corners on floating docks and all controls inside them.`
+            `Floating dock selector "${blk.selector}" uses border-radius: ${raw}. Concentric Corner Parity mandates 9999px capsule corners on floating docks and all controls inside them.`
           );
         }
       }
@@ -259,7 +260,7 @@ export function auditContent(filePath, content, options = {}) {
             strict ? 'ERROR' : 'WARN',
             'SYMMETRIC_HORIZONTAL_PADDING',
             lineNumberAt(content, blk.bodyOffset + p4.index),
-            `Asymmetric horizontal padding (${rightVal} right vs ${leftVal} left) in "${blk.selector}". GEMINI.md Law 3 requires bilateral symmetry (padding-left === padding-right).`
+            `Asymmetric horizontal padding (${rightVal} right vs ${leftVal} left) in "${blk.selector}". Bilateral symmetry requires padding-left === padding-right.`
           );
         }
       }
@@ -277,7 +278,7 @@ export function auditContent(filePath, content, options = {}) {
             strict ? 'ERROR' : 'WARN',
             'NO_UNEQUAL_CARD_GRID_TRACKS',
             lineNumberAt(content, blk.bodyOffset + gm.index),
-            `Unequal grid tracks "${val}" in "${blk.selector}". Use symmetric equal tracks (e.g. repeat(N, minmax(0, 1fr))) per GEMINI.md Law 3.`
+            `Unequal grid tracks "${val}" in "${blk.selector}". Use symmetric equal tracks (e.g. repeat(N, minmax(0, 1fr))).`
           );
         }
       }
@@ -309,7 +310,7 @@ export function auditContent(filePath, content, options = {}) {
         strict ? 'ERROR' : 'WARN',
         'NO_INLINE_MIN_HEIGHT_OVERRIDE',
         lineNumberAt(content, im.index),
-        'Inline style={{ minHeight: ... }} override detected. Use canonical height tokens so sibling toolbar controls stay uniformly aligned (GEMINI.md Law 3).'
+        'Inline style={{ minHeight: ... }} override detected. Use canonical height tokens so sibling toolbar controls stay uniformly aligned.'
       );
     }
   }
@@ -323,7 +324,7 @@ export function auditContent(filePath, content, options = {}) {
         'ERROR',
         'REDUCED_TRANSPARENCY_REQUIRED',
         1,
-        'Stylesheet uses backdrop-filter without @media (prefers-reduced-transparency: reduce) fallback (GEMINI.md Law 6).'
+        'Stylesheet uses backdrop-filter without @media (prefers-reduced-transparency: reduce) fallback.'
       );
     }
     if (!hasReducedMotion) {
@@ -331,7 +332,7 @@ export function auditContent(filePath, content, options = {}) {
         'ERROR',
         'REDUCED_MOTION_REQUIRED',
         1,
-        'Stylesheet uses backdrop-filter without @media (prefers-reduced-motion: reduce) fallback (GEMINI.md Law 6).'
+        'Stylesheet uses backdrop-filter without @media (prefers-reduced-motion: reduce) fallback.'
       );
     }
   }
@@ -506,13 +507,9 @@ if (args.includes('--self-test')) {
     paths.length > 0
       ? paths.map((p) => path.resolve(process.cwd(), p))
       : [
-          path.join(REPO_ROOT, 'packages/core/src'),
-          path.join(REPO_ROOT, 'packages/core/styles'),
-          path.join(REPO_ROOT, 'apps/suite/src'),
-          path.join(REPO_ROOT, 'apps/clients/src'),
-          path.join(REPO_ROOT, 'apps/forms/src'),
-          path.join(REPO_ROOT, 'apps/galleries/src'),
-          path.join(REPO_ROOT, 'apps/marketing/src'),
+          path.join(REPO_ROOT, 'src'),
+          path.join(REPO_ROOT, 'index.html'),
+          path.join(REPO_ROOT, 'demos'),
         ];
 
   const files = targets.flatMap((t) => collectFiles(t));

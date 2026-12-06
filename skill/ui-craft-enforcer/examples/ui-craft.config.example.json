@@ -1,0 +1,47 @@
+{
+  "base": "http://localhost:3000",
+  "routes": [
+    "/",
+    "/pricing",
+    "/login",
+    "/dashboard"
+  ],
+  "viewports": [
+    "1440x900",
+    "900x900",
+    "390x844"
+  ],
+  "approvedRadii": [5, 7, 8, 9, 10, 13, 14],
+  "maxBorderWidth": 2,
+  "forbiddenColors": [
+    "#4f46e5",
+    "#38bdf8",
+    "#0ea5e9"
+  ],
+  "allow4pxLeftRail": [
+    "details[open]",
+    ".verdict-card"
+  ],
+  "interactive": [
+    {
+      "route": "/",
+      "viewports": ["desktop", "mobile"],
+      "clickTabs": "[role='tablist'] [role='tab']"
+    },
+    {
+      "route": "/",
+      "viewports": ["desktop"],
+      "clickOpen": "button[aria-haspopup='menu']",
+      "label": "menu_open"
+    }
+  ],
+  "spotlights": [
+    ["hero", "main section:first-of-type"],
+    ["preview_card", ".preview-card"],
+    ["nav_menu", "[role='menu']"]
+  ],
+  "ignore": [
+    ".physical-artwork-frame",
+    ".recharts-wrapper"
+  ]
+}

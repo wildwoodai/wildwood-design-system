@@ -26,11 +26,11 @@ Never skip straight to coding. Execute these five phases in order and **run the 
 1. **Locate or fetch the Design System Repo:**
    - Use the GitHub repo URL provided by the user (default: `https://github.com/wildwoodai/midnight-frosted-ui`).
    - If not already cloned locally, clone a read-only reference copy into a scratch/temp folder (e.g., `git clone --depth 1 <repo-url>`) or inspect its raw files.
-2. **Read the 5 canonical spec files from the repo before touching application code:**
+2. **Read the canonical spec files from the repo before touching application code:**
    - `tokens/tokens.json` — exact hex colors, alpha cushions, concentric radii, spacing, and heights.
    - `src/midnight-frosted.css` — canonical CSS classes, `1px` specular rims, symmetry grids, responsive guards, and reduced-transparency fallbacks.
    - `src/convex-squircle-refract.js` — low monochrome Convex Squircle refraction engine (`scale 6–8px`, zero RGB split).
-   - `docs/OPTICS_AND_CSS_ARCHITECTURE.md` & `docs/UNIFORMITY_AND_SYMMETRY.md`.
+   - `docs/DESIGN_SYSTEM.md`, `docs/DESIGN_ENFORCEMENT_HEURISTICS.md`, `docs/OPTICS_AND_CSS_ARCHITECTURE.md`, and `docs/UNIFORMITY_AND_SYMMETRY.md`.
    - Confirm `bin/audit-design-system.mjs` is runnable (`node <repo>/bin/audit-design-system.mjs --self-test`).
 3. **Optional Figma Pass (ONLY if the user supplied a Figma URL):**
    - Load the `figma-design-to-code` skill if reading a Figma screen via MCP.
@@ -74,10 +74,11 @@ node <design-system-repo>/bin/audit-design-system.mjs --strict <changed-file-1> 
 - **Gate:** **0 errors** required before proceeding to the next component or file.
 - If ANY error fires (`LEGACY_HEX_ZERO`, `NO_RGB_CHROMATIC_ABERRATION`, `NO_THICK_GLASS_BEVEL`, `NO_OVERFLOW_HIDDEN_ON_SHELL`, `CONCENTRIC_DOCK_PARITY`, `CANONICAL_RADIUS_SCALE`, `SYMMETRIC_HORIZONTAL_PADDING`, `NO_UNEQUAL_CARD_GRID_TRACKS`, `NO_HARDCODED_DOCK_LEFT_OFFSET`, `NO_INLINE_MIN_HEIGHT_OVERRIDE`, `REDUCED_TRANSPARENCY_REQUIRED`, `NO_PASTEL_OR_NEON_ON_FROSTED`), fix it immediately and re-run the linter until it reports `0 error(s)`.
 
-### Phase 4 · Dual-Viewport `2×` Retina Visual & Symmetry Audit
-Static linting alone cannot catch visual compositing glitches. Before reporting completion:
+### Phase 4 · Live Computed-DOM Audit & Dual-Viewport `2×` Retina Visual Sign-Off
+Static linting alone cannot catch cascading CSS collisions, flex-crushed pills, or visual compositing glitches. Before reporting completion:
 1. Run the project's typecheck/build (`npm run typecheck` or equivalent).
-2. Render the implemented UI in headless Chrome / browser preview at **`2×` device scale** across BOTH:
-   - **Desktop (`1440×900`)** — top-of-page AND scrolled state (proving sticky topbar + floating dock legibility over scrolled content).
-   - **Narrow / Mobile (`900×800` side-pane and/or `390×844` phone)** — proving zero pointed upper-left corners, clean grid collapse, `>= 44px` tap targets, and `0px` horizontal overflow.
-3. Inspect the screenshots visually and verify every single item in the **12-Point Sign-Off Checklist** in [references/OPTICS_AND_UNIFORMITY_CHECKLIST.md](./references/OPTICS_AND_UNIFORMITY_CHECKLIST.md). If ANY corner is pointed, ANY card row is uneven, ANY pill text washes out over scrolled photography, or ANY toolbar button misaligns, fix it and re-verify!
+2. Run the bundled live headless-Chrome computed-DOM auditor across **Desktop (`1440×900`)**, **Narrow (`900×900`)**, and **Mobile (`390×844`)** (or activate the bundled `ui-craft-enforcer` skill):
+   ```bash
+   node <design-system-repo>/bin/audit-ui-dom.mjs --base "<url>" --routes "<routes>" --crops --strict
+   ```
+3. Visually inspect the `2×` Retina `1:1` component crops (`violations/*.png`, `spotlights/*.png`) and full desktop + narrow/mobile screenshots (both top-of-page and scrolled states) against every item in the **12-Point Sign-Off Checklist** in [references/OPTICS_AND_UNIFORMITY_CHECKLIST.md](./references/OPTICS_AND_UNIFORMITY_CHECKLIST.md). If ANY corner is pointed or square, ANY pill wraps or stretches, ANY card row is uneven, ANY pill text washes out over scrolled photography, or ANY toolbar button misaligns, fix it and re-verify!
