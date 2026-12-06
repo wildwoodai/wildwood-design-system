@@ -1,8 +1,9 @@
-# Midnight Navy · Frosted Glassmorphism — Design System Specification (`v2027.3`)
+# Wildwood Design System — Canonical Specification (`v2027.4`)
 
-> **Canonical Open-Source UI System (MIT):** **Midnight Navy · Frosted Glassmorphism** (`v2027.3-midnight-navy-frosted`)
+> **Canonical Open-Source UI System (MIT):** **Wildwood Design System** (`v2027.4` · Signature Theme: **Midnight Navy · Frosted Glassmorphism**)
 > **Machine-Readable Tokens:** [`tokens/tokens.json`](../tokens/tokens.json)
 > **Canonical CSS & Optical Engine:** [`src/midnight-frosted.css`](../src/midnight-frosted.css) · [`src/convex-squircle-refract.js`](../src/convex-squircle-refract.js)
+> **Mobile Layout Architecture & Heuristics:** [`docs/MOBILE_DESIGN_AND_HEURISTICS.md`](./MOBILE_DESIGN_AND_HEURISTICS.md)
 > **LLM Adherence Heuristics & Anti-Patterns:** [`docs/DESIGN_ENFORCEMENT_HEURISTICS.md`](./DESIGN_ENFORCEMENT_HEURISTICS.md)
 > **Automated Static Linter:** [`bin/audit-design-system.mjs`](../bin/audit-design-system.mjs) (`npm run audit:static`)
 > **Live Headless-Chrome Computed-DOM Auditor:** [`bin/audit-ui-dom.mjs`](../bin/audit-ui-dom.mjs) (`npm run audit:dom`)

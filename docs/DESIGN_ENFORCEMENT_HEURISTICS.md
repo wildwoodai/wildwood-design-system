@@ -1,6 +1,8 @@
-# LLM Design-System Enforcement Heuristics (`v2027.3`)
+# Wildwood Design System — LLM Enforcement Heuristics (`v2027.4`)
 
-> **Why this document exists:** AI coding assistants frequently drift from design guidelines when rules are written as subjective prose (*"clean frosted glass, subtle rounded corners, nice blue buttons"*). This document establishes **7 engineering heuristics**, a **paired `DO / NEVER` anti-pattern table**, and **two deterministic automated gates** — static source linting (`bin/audit-design-system.mjs`) plus live headless-Chrome computed-DOM auditing (`bin/audit-ui-dom.mjs`) — that make visual craft objective, repeatable, and machine-verifiable on every turn.
+> **Why this document exists:** AI coding assistants frequently drift from design guidelines when rules are written as subjective prose (*"clean frosted glass, subtle rounded corners, nice blue buttons, responsive mobile"*). This document establishes **8 engineering heuristics** (desktop + mobile), a **paired `DO / NEVER` anti-pattern table**, and **two deterministic automated gates** — static source linting (`bin/audit-design-system.mjs`, 15 rule families) plus live headless-Chrome computed-DOM auditing (`bin/audit-ui-dom.mjs`, 23 desktop + mobile rules) — that make visual craft objective, repeatable, and machine-verifiable on every turn.
+>
+> **Dedicated Mobile Playbook:** See [`docs/MOBILE_DESIGN_AND_HEURISTICS.md`](./MOBILE_DESIGN_AND_HEURISTICS.md) for all 8 Mobile Design Laws and 10 paired Mobile `DO / NEVER` anti-patterns.
 
 ---
 
@@ -35,20 +37,21 @@ LLMs respond far more reliably to explicit negative constraints paired with the 
 | **Lopsided / Asymmetric Card Grids & Padding** | `grid-template-columns: 1.3fr 0.8fr 1fr;` or `padding: 16px 24px 16px 12px;` | Equal tracks `repeat(N, minmax(0, 1fr))` + `align-items: stretch` + bilateral symmetry (`padding-left === padding-right`) |
 | **Misaligned Sibling Toolbar Controls** | `34px` button next to `40px` select or `style={{ minHeight: 48 }}` override | Uniform sibling height (`36px` toolbar / `40px` forms / `44px` mobile), `align-items: center`, identical corner family |
 | **Eyeballed Off-Center Floating Dock** | `.mf-floating-dock { left: 360px; }` (drifts off-center at other viewports) | Mathematical centering (`left: 50%; transform: translateX(-50%);` or `margin-inline: auto; justify-content: center;`) |
+| **Mobile Triple-Bezel Crush & Untrapped Bottom Nav** | Keeping 4 nested desktop bezels on `390px` phones or placing `.bottom-nav` inside `overflow: clip` shells with `.shell > * { position: relative; }` | Edge-to-edge mobile chrome collapse (`0px` outer pad, `16px` `<main>` pad), fixed bottom nav mounted outside shell, `svg { flex-shrink: 0; }`, `44px` touch floor, `16px` mobile input floor, auto-centered subnavs, and 2×2 KPI grids with odd-last full-span (see [`MOBILE_DESIGN_AND_HEURISTICS.md`](./MOBILE_DESIGN_AND_HEURISTICS.md)) |
 
 ### Heuristic 4 · Two-Layer Deterministic Automated Verification Gate (Static + Live Runtime)
 LLMs self-correct near-100% of violations when deterministic CLI tools print exact `file:line` or DOM selector rule IDs and exit non-zero:
 
-1. **Layer 1 — Static Source Linter (`bin/audit-design-system.mjs`, Node `>= 20`, 12 rule families):**
+1. **Layer 1 — Static Source Linter (`bin/audit-design-system.mjs`, Node `>= 20`, 15 rule families):**
    Run after **every** CSS/HTML/TSX file edit:
    ```bash
    node ./bin/audit-design-system.mjs --strict path/to/changed-file.css
    node ./bin/audit-design-system.mjs --self-test
    ```
-   Catches `LEGACY_HEX_ZERO`, `NO_PASTEL_OR_NEON_ON_FROSTED`, `NO_RGB_CHROMATIC_ABERRATION`, `LOW_REFRACTION_SCALE_CAP`, `NO_THICK_GLASS_BEVEL`, `NO_OVERFLOW_HIDDEN_ON_SHELL`, `CONCENTRIC_DOCK_PARITY`, `CANONICAL_RADIUS_SCALE`, `SYMMETRIC_HORIZONTAL_PADDING`, `NO_UNEQUAL_CARD_GRID_TRACKS`, `NO_HARDCODED_DOCK_LEFT_OFFSET`, `NO_INLINE_MIN_HEIGHT_OVERRIDE`, `REDUCED_TRANSPARENCY_REQUIRED`, and `REDUCED_MOTION_REQUIRED`.
+   Catches `LEGACY_HEX_ZERO`, `NO_PASTEL_OR_NEON_ON_FROSTED`, `NO_RGB_CHROMATIC_ABERRATION`, `LOW_REFRACTION_SCALE_CAP`, `NO_THICK_GLASS_BEVEL`, `NO_OVERFLOW_HIDDEN_ON_SHELL`, `CONCENTRIC_DOCK_PARITY`, `CANONICAL_RADIUS_SCALE`, `SYMMETRIC_HORIZONTAL_PADDING`, `NO_UNEQUAL_CARD_GRID_TRACKS`, `NO_HARDCODED_DOCK_LEFT_OFFSET`, `NO_INLINE_MIN_HEIGHT_OVERRIDE`, `REDUCED_TRANSPARENCY_REQUIRED`, `REDUCED_MOTION_REQUIRED`, `MOBILE_FIXED_NAV_OVERRIDDEN`, `MOBILE_INPUT_FONT_BELOW_16PX`, and `MOBILE_DRAWER_ROW_TOO_SHORT`.
 
-2. **Layer 2 — Live Headless-Chrome Computed-DOM Auditor (`bin/audit-ui-dom.mjs`, Node `>= 22`, 16+ runtime rules):**
-   Static CSS linters cannot detect cascading legacy stylesheet collisions, flex-crushed multi-line bubbles, uneven rendered card heights, or clipped tracks. Run the live CDP auditor across desktop, narrow, and mobile viewports (plus interactive tabs/dropdowns):
+2. **Layer 2 — Live Headless-Chrome Computed-DOM Auditor (`bin/audit-ui-dom.mjs`, Node `>= 22`, 23 Desktop + Mobile runtime rules):**
+   Static CSS linters cannot detect cascading legacy stylesheet collisions, flex-crushed multi-line bubbles, crushed 3px mobile SVG icons, offscreen active tabs, untrapped bottom bars, uneven rendered card heights, or clipped tracks. Run the live CDP auditor across desktop, narrow, and mobile viewports (plus interactive tabs/dropdowns):
    ```bash
    node ./bin/audit-ui-dom.mjs \
      --base "http://localhost:3000" \
@@ -57,7 +60,7 @@ LLMs self-correct near-100% of violations when deterministic CLI tools print exa
      --crops \
      --strict
    ```
-   Catches `NO_SQUARE_BOXES`, `OFF_SCALE_RADIUS`, `PILL_WRAPPED_MULTILINE`, `BUBBLE_ASYMMETRIC_WASTED_SPACE`, `STRETCHED_PILL_WASTED_SPACE`, `CONCENTRIC_CORNER_PARITY`, `ASYMMETRIC_HORIZONTAL_PADDING`, `OFF_CENTER_ELEMENT`, `SIBLING_BUTTON_HEIGHT_MISMATCH`, `UNEVEN_ROW_OR_SPLIT_HEIGHT`, `HOLLOW_UPPER_RIGHT_HEADER`, `EXCESSIVE_INTERNAL_CARD_VOID`, `COMPACT_BAR_ORPHAN_WRAP`, `DOCUMENT_HORIZONTAL_OVERFLOW`, `ELEMENT_CLIPPED_OVERFLOW`, `FORBIDDEN_BRAND_COLOR`, `THICK_BORDER_VIOLATION`, `MOBILE_TOUCH_TARGET_TOO_SMALL`, and `MOBILE_HERO_BELOW_FOLD`. See [`skill/ui-craft-enforcer/references/UI_GEOMETRY_RULES.md`](../skill/ui-craft-enforcer/references/UI_GEOMETRY_RULES.md).
+   Catches `NO_SQUARE_BOXES`, `OFF_SCALE_RADIUS`, `PILL_WRAPPED_MULTILINE`, `BUBBLE_ASYMMETRIC_WASTED_SPACE`, `STRETCHED_PILL_WASTED_SPACE`, `CONCENTRIC_CORNER_PARITY`, `ASYMMETRIC_HORIZONTAL_PADDING`, `OFF_CENTER_ELEMENT`, `SIBLING_BUTTON_HEIGHT_MISMATCH`, `UNEVEN_ROW_OR_SPLIT_HEIGHT`, `HOLLOW_UPPER_RIGHT_HEADER`, `EXCESSIVE_INTERNAL_CARD_VOID`, `COMPACT_BAR_ORPHAN_WRAP`, `DOCUMENT_HORIZONTAL_OVERFLOW`, `ELEMENT_CLIPPED_OVERFLOW`, `FORBIDDEN_BRAND_COLOR`, `THICK_BORDER_VIOLATION`, `MOBILE_BOTTOM_NAV_NOT_FIXED`, `MOBILE_CHROME_WIDTH_CRUSH`, `MOBILE_ACTIVE_TAB_OFFSCREEN`, `MOBILE_CRUSHED_SVG_ICON`, `MOBILE_INPUT_ZOOM_FLOOR`, `MOBILE_ORPHAN_KPI_CELL`, `MOBILE_TOUCH_TARGET_TOO_SMALL`, and `MOBILE_HERO_BELOW_FOLD`. See [`skill/ui-craft-enforcer/references/UI_GEOMETRY_RULES.md`](../skill/ui-craft-enforcer/references/UI_GEOMETRY_RULES.md) and [`docs/MOBILE_DESIGN_AND_HEURISTICS.md`](./MOBILE_DESIGN_AND_HEURISTICS.md).
 
 ### Heuristic 5 · Always-On Workspace Rule Injection (`GEMINI.md` / `AGENTS.md`)
 Place your project's non-negotiable numeric design laws directly inside your repo's root `GEMINI.md` or `AGENTS.md` (and install the bundled `frosted-ui-adherence` + `ui-craft-enforcer` skills) so every new AI coding session inherits exact tokens and gates automatically without waiting for manual reminders.
@@ -71,9 +74,10 @@ Zoomed-out full-page screenshots hide subtle defects like `0px` square inset hea
 Drop this guardrail into your project's `GEMINI.md` / `AGENTS.md` or complex UI prompts:
 
 ```text
-Follow Midnight Frosted UI (v2027.3) strictly:
+Follow Wildwood Design System (v2027.4 — Midnight Navy · Frosted Glassmorphism + Mobile Laws) strictly:
 1. Declare your Corner Radius Family (Architectural 14→10→8→7→5px vs Capsule 9999px) and equal grid tracks before editing.
 2. Use ONLY Midnight Navy (#051122–#091d38), Royal Navy CTA (#1f5698→#153d72), Frosted Alabaster chrome, and Solid #ffffff content.
-3. Run `node bin/audit-design-system.mjs --strict <changed-files>` after every edit (0 errors).
-4. Run `node bin/audit-ui-dom.mjs --base <url> --crops --strict` across 1440x900, 900x900, and 390x844, inspect the 1:1 Retina crops, and fix 100% of violations before reporting done.
+3. On mobile (<= 768px): collapse app-shell bezels edge-to-edge, mount fixed bottom nav outside overflow:clip shells, enforce >= 44px touch targets & 16px input font floor, apply svg { flex-shrink: 0 }, auto-center active horizontal tabs, and use 2x2 KPI grids with odd-last full-span.
+4. Run `node bin/audit-design-system.mjs --strict <changed-files>` after every edit (0 errors).
+5. Run `node bin/audit-ui-dom.mjs --base <url> --crops --strict` across 1440x900, 900x900, and 390x844, inspect the 1:1 Retina crops, and fix 100% of violations before reporting done.
 ```

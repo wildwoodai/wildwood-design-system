@@ -58,10 +58,17 @@ Rules: `HOLLOW_UPPER_RIGHT_HEADER`, `EXCESSIVE_INTERNAL_CARD_VOID`, `COMPACT_BAR
 - **No giant internal card voids:** Stretched cards/panels should distribute content cleanly (`flex: 1` lists, balanced summary rows, microcopy tucked snugly under CTAs) without leaving `> 78px` blank vertical pockets.
 - **No single-word orphan wraps:** Compact dark preview bars and card header bars must not drop a tiny final word onto line 2 (last line `< 36%` of first line width).
 
-## 7. Brand Colors, Paper-Thin Borders, Overflow & Mobile Readiness
-Rules: `FORBIDDEN_BRAND_COLOR`, `THICK_BORDER_VIOLATION`, `DOCUMENT_HORIZONTAL_OVERFLOW`, `ELEMENT_CLIPPED_OVERFLOW`, `MOBILE_TOUCH_TARGET_TOO_SMALL`, `MOBILE_HERO_BELOW_FOLD`.
+## 7. Brand Colors, Paper-Thin Borders, Overflow & Mobile Layout Architecture
+Rules: `FORBIDDEN_BRAND_COLOR`, `THICK_BORDER_VIOLATION`, `DOCUMENT_HORIZONTAL_OVERFLOW`, `ELEMENT_CLIPPED_OVERFLOW`, `MOBILE_BOTTOM_NAV_NOT_FIXED`, `MOBILE_CHROME_WIDTH_CRUSH`, `MOBILE_ACTIVE_TAB_OFFSCREEN`, `MOBILE_CRUSHED_SVG_ICON`, `MOBILE_INPUT_ZOOM_FLOOR`, `MOBILE_ORPHAN_KPI_CELL`, `MOBILE_TOUCH_TARGET_TOO_SMALL`, `MOBILE_HERO_BELOW_FOLD`.
 
 - **Forbidden Colors (`--forbidden-colors`):** Flags any visible element whose live computed `backgroundColor` or `color` matches a banned legacy/off-brand hex (within `±2` RGB channel tolerance).
 - **Borders (`--max-border`, default `2px`):** Flags heavy borders/bevels exceeding `2px` (while allowing an optional `4px` `border-left` accent rail on open `<details>` accordions or configured selectors).
-- **Overflow:** Strictly `scrollWidth <= innerWidth` across `1440px`, `900px`, and `390px`, and zero unintended horizontal clipping on pill bars and nav tracks.
-- **Mobile (`<= 480px`):** Interactive button/control touch targets must meet `>= 42px` (`44px` target), and primary hero media/CTAs should appear cleanly above the fold when `--check-mobile-hero` is enabled.
+- **Overflow:** Strictly `scrollWidth <= innerWidth` across `1440px`, `900px`, and `390px`, and zero unintended horizontal clipping on non-scrollable pill bars and nav tracks.
+- **Mobile Architecture (`<= 480px` / `<= 768px` — see `docs/MOBILE_DESIGN_AND_HEURISTICS.md`):**
+  1. **Fixed Bottom Nav (`MOBILE_BOTTOM_NAV_NOT_FIXED`):** Bottom navigation bars must remain `position: fixed` within the viewport bottom (`rect.bottom <= vh + 4`) — never trapped inside `overflow: clip` shells or overridden to `position: relative`.
+  2. **Edge-to-Edge Width (`MOBILE_CHROME_WIDTH_CRUSH`):** `<main>` usable inner content width must be at least `76%` of phone viewport width (collapse desktop outer stage/moat bezels at `<= 768px`).
+  3. **Active Tab Visibility (`MOBILE_ACTIVE_TAB_OFFSCREEN`):** In horizontally scrollable subnav/tab tracks (`overflow-x: auto`), the active tab must sit inside the track's visible bounds on load (auto-center via `track.scrollLeft`).
+  4. **Anti-Crush Icons (`MOBILE_CRUSHED_SVG_ICON`):** Visible `<svg>` icons inside flex containers must never shrink below `10px` on either axis (`svg { flex-shrink: 0; }`).
+  5. **iOS Anti-Zoom Floor (`MOBILE_INPUT_ZOOM_FLOOR`):** Visible `<input>`, `<select>`, and `<textarea>` elements on mobile must use `font-size >= 16px` (`15.5px` computed floor).
+  6. **Zero KPI Orphans (`MOBILE_ORPHAN_KPI_CELL`):** In 2-column mobile KPI grids with an odd item count, the final KPI card must span full width (`grid-column: 1 / -1`).
+  7. **Touch Floor (`MOBILE_TOUCH_TARGET_TOO_SMALL`):** Buttons, subnav tabs, segmented buttons, drawer nav links, and bottom-nav items must be `>= 42px` (`44px` target) tall.

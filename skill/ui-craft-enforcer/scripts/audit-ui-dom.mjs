@@ -580,17 +580,19 @@ const PAGE_AUDIT_FN = String((cfg) => {
 
     // RULE 5: PILL / BADGE / BUBBLE — Single-Line, Centered, Zero Wasted Space
     const looksLikePillClass =
-      /(pill|badge|eyebrow|kicker|rank|chip|tag|status)/i.test(clsStr) &&
-      !/(bar|track|dock|group|list|grid|wrap|container|row|dot|switch|toggle|btn-primary|btn-secondary)/i.test(
+      /(?:^|[\s_-])(pill|badge|eyebrow|kicker|rank|chip|tag|status)(?:$|[\s_-])/i.test(clsStr) &&
+      !/(?:^|[\s_-])(bar|track|dock|group|list|grid|wrap|container|row|dot|switch|toggle|tags|pills|badges|chips|stage|stages|card|cal-chip|calendar-chip|btn-primary|btn-secondary)(?:$|[\s_-])|__(meta|body|copy|thumb|title|desc)/i.test(
         clsStr
-      );
+      ) &&
+      rect.height <= 56 &&
+      el.childElementCount <= 3;
     const isSmallBubble =
       (looksLikePillClass ||
         (capsule && rect.height <= 46 && rect.width <= 380 && (painted || bordered))) &&
       !el.matches(
         "nav, input, select, textarea, [role='switch'], [role='tablist'], [role='radiogroup'], .floating-dock, .frosted-float"
       ) &&
-      !(tag === "button" && /(btn|button|submit|cta)/i.test(clsStr) && !/(pill|badge|chip|tag)/i.test(clsStr));
+      !(tag === "button" && /(btn|button|submit|cta)/i.test(clsStr) && !/(?:^|[\s_-])(pill|badge|chip|tag)(?:$|[\s_-])/i.test(clsStr));
 
     if (isSmallBubble && rect.width >= 24 && rect.height >= 16) {
       const txt = textSample(el);
@@ -855,31 +857,132 @@ const PAGE_AUDIT_FN = String((cfg) => {
       }
     }
 
-    // RULE 9: Unexpected Element Horizontal Clipping
+    // RULE 9: Unexpected Element Horizontal Clipping & Active Tab Visibility
     if (
-      el.matches("nav, [role='tablist'], .preset-bar, .pill-bar, .eyebrow") &&
+      el.matches("nav, [role='tablist'], .preset-bar, .pill-bar, .eyebrow, .subnav-tabs, .mf-subnav-scroll, .segmented") &&
       el.scrollWidth > el.clientWidth + 2
     ) {
-      addViolation(
-        "ERROR",
-        "ELEMENT_CLIPPED_OVERFLOW",
-        el,
-        `Element content overflows horizontally (scrollWidth=${el.scrollWidth}px > clientWidth=${el.clientWidth}px).`
-      );
+      const isScrollableTrack = cs.overflowX === "auto" || cs.overflowX === "scroll";
+      if (!isScrollableTrack) {
+        addViolation(
+          "ERROR",
+          "ELEMENT_CLIPPED_OVERFLOW",
+          el,
+          `Element content overflows horizontally (scrollWidth=${el.scrollWidth}px > clientWidth=${el.clientWidth}px).`
+        );
+      } else if (isMobile) {
+        const activeTab = el.querySelector(
+          '[data-active="true"], [aria-current="page"], [aria-selected="true"]'
+        );
+        if (activeTab && isVisible(activeTab)) {
+          const ar = activeTab.getBoundingClientRect();
+          if (ar.left < rect.left - 4 || ar.right > rect.right + 4) {
+            addViolation(
+              "ERROR",
+              "MOBILE_ACTIVE_TAB_OFFSCREEN",
+              activeTab,
+              `Active tab "${textSample(activeTab)}" is clipped offscreen (${Math.round(ar.left)}..${Math.round(ar.right)}px outside track ${Math.round(rect.left)}..${Math.round(rect.right)}px). Auto-center active tab via track.scrollLeft on load.`
+            );
+          }
+        }
+      }
     }
 
-    // RULE 10: Mobile Touch Targets (>= 42px)
-    if (
-      isMobile &&
-      el.matches("button.btn, a.btn, .btn-primary, .btn-secondary, .menu-btn") &&
-      rect.height < 42
-    ) {
-      addViolation(
-        "ERROR",
-        "MOBILE_TOUCH_TARGET_TOO_SMALL",
-        el,
-        `Mobile control height is ${Math.round(rect.height)}px (minimum 44px recommended, 42px floor).`
-      );
+    // RULE 10: Mobile Ergonomics & Wildwood Mobile Heuristics (<= 480px)
+    if (isMobile) {
+      // 10A: Mobile Touch Targets (>= 42px floor, 44px target)
+      if (
+        el.matches(
+          "button.btn, a.btn, .mf-btn, .btn-primary, .btn-secondary, .menu-btn, .subnav-tab, .mf-subnav-tab, .segmented > button, .segmented > a, .mf-bottom-nav a, .suite-bottom-nav a, .mobile-drawer .nav-link, .mf-mobile-drawer .mf-nav-item"
+        ) &&
+        rect.height < 42
+      ) {
+        addViolation(
+          "ERROR",
+          "MOBILE_TOUCH_TARGET_TOO_SMALL",
+          el,
+          `Mobile control height is ${Math.round(rect.height)}px (minimum 44px recommended, 42px floor).`
+        );
+      }
+
+      // 10B: Mobile iOS Safari Anti-Zoom Input Floor (font-size >= 16px)
+      if (
+        el.matches(
+          "input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='range']):not([type='color']):not([type='file']), select, textarea"
+        )
+      ) {
+        const fsPx = parsePx(cs.fontSize);
+        if (fsPx > 0 && fsPx < 15.5) {
+          addViolation(
+            "ERROR",
+            "MOBILE_INPUT_ZOOM_FLOOR",
+            el,
+            `Mobile form control computed font-size is ${fsPx}px (< 16px iOS anti-zoom floor).`
+          );
+        }
+      }
+
+      // 10C: Crushed SVG Icons inside flex rows (missing flex-shrink: 0)
+      if (tag === "svg" && !el.closest(".sr-only")) {
+        const minDim = Math.min(rect.width, rect.height);
+        const maxDim = Math.max(rect.width, rect.height);
+        const attrW = parseFloat(el.getAttribute("width") || "0");
+        const attrH = parseFloat(el.getAttribute("height") || "0");
+        const expectedIcon = (attrW >= 12 && attrH >= 12) || maxDim >= 12;
+        if (expectedIcon && minDim > 0 && minDim < 10) {
+          addViolation(
+            "ERROR",
+            "MOBILE_CRUSHED_SVG_ICON",
+            el,
+            `SVG icon crushed to ${Math.round(rect.width)}x${Math.round(rect.height)}px on mobile. Add svg { flex-shrink: 0; }.`
+          );
+        }
+      }
+
+      // 10D: Fixed Bottom Nav Verification (must stay position: fixed inside viewport bottom)
+      if (el.matches(".bottom-nav, .suite-bottom-nav, .mf-bottom-nav, [data-mobile-bottom-nav]")) {
+        const isFixed = cs.position === "fixed";
+        const inBottomViewport = rect.bottom <= vh + 4 && rect.top >= vh - 140;
+        if (!isFixed || !inBottomViewport) {
+          addViolation(
+            "ERROR",
+            "MOBILE_BOTTOM_NAV_NOT_FIXED",
+            el,
+            `Mobile bottom navigation is not viewport-fixed at bottom (position=${cs.position}, top=${Math.round(rect.top)}px, bottom=${Math.round(rect.bottom)}px vs vh=${vh}px). Mount outside overflow: clip shells.`
+          );
+        }
+      }
+
+      // 10E: Mobile Chrome Width Crush (<main> usable inner width must be >= 76% of phone viewport)
+      if (tag === "main") {
+        const innerW = rect.width - parsePx(cs.paddingLeft) - parsePx(cs.paddingRight);
+        if (innerW > 0 && innerW < vw * 0.76) {
+          addViolation(
+            "ERROR",
+            "MOBILE_CHROME_WIDTH_CRUSH",
+            el,
+            `Main mobile content width is crushed to ${Math.round(innerW)}px (${Math.round((innerW / vw) * 100)}% of ${vw}px viewport; minimum 76%). Collapse desktop bezels edge-to-edge on <= 768px.`
+          );
+        }
+      }
+
+      // 10F: Mobile 2-Column KPI Grid Odd-Last Orphan Check
+      if (el.matches(".stats-strip, .stats-strip--4, .mf-kpi-grid, .kpi-grid, .mpop-smoked-kpi-grid")) {
+        const cols = cs.display === "grid" ? cs.gridTemplateColumns.split(/\s+/).filter(Boolean) : [];
+        const kids = Array.from(el.children).filter(isVisible);
+        if (cols.length === 2 && kids.length >= 3 && kids.length % 2 === 1) {
+          const lastKid = kids[kids.length - 1];
+          const lastW = lastKid.getBoundingClientRect().width;
+          if (lastW < rect.width * 0.78) {
+            addViolation(
+              "ERROR",
+              "MOBILE_ORPHAN_KPI_CELL",
+              lastKid,
+              `Odd final KPI card is stranded at half-width (${Math.round(lastW)}px of ${Math.round(rect.width)}px). Add > :last-child:nth-child(odd) { grid-column: 1 / -1; }.`
+            );
+          }
+        }
+      }
     }
   }
 
@@ -1322,9 +1425,91 @@ async function runSelfTest() {
   </div>
 </body></html>`;
 
+  const BAD_MOBILE_HTML = `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #051122; padding: 24px; }
+  .shell { padding: 20px; background: #f7fafe; border-radius: 14px; }
+  main { background: #fff; padding: 24px; border-radius: 10px; }
+  .subnav-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; }
+  .subnav-tab { flex-shrink: 0; height: 34px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid #cbd5e1; white-space: nowrap; }
+  .icon-row { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; }
+  input { width: 100%; height: 44px; font-size: 13px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 0 12px; }
+  .mf-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .kpi { background: #f7fafe; border: 1px solid #e2eaf3; border-radius: 10px; padding: 12px; }
+  .mf-bottom-nav { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 900px; background: #f7fafe; }
+  .mf-bottom-nav a { height: 36px; display: flex; align-items: center; justify-content: center; }
+</style></head><body>
+  <div class="shell">
+    <main>
+      <nav class="subnav-tabs">
+        <a class="subnav-tab">General Settings</a>
+        <a class="subnav-tab">Website Links</a>
+        <a class="subnav-tab">Brand Guide</a>
+        <a class="subnav-tab" data-active="true">Connected Accounts</a>
+      </nav>
+      <div class="icon-row">
+        <svg width="20" height="20" viewBox="0 0 24 24"><rect width="24" height="24"/></svg>
+        <span>The use of raw or derived user data received from Workspace APIs adheres to the User Data Policy including Limited Use requirements, encrypted per workspace, never sent to AI models or third parties, and disconnected in one click.</span>
+      </div>
+      <input type="text" value="Small 13px mobile input" />
+      <div class="mf-kpi-grid">
+        <div class="kpi">KPI 1</div>
+        <div class="kpi">KPI 2</div>
+        <div class="kpi">KPI 3 Orphan</div>
+      </div>
+    </main>
+    <nav class="mf-bottom-nav"><a>Home</a><a>Projects</a><a>Calendar</a><a>More</a></nav>
+  </div>
+</body></html>`;
+
+  const GOOD_MOBILE_HTML = `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #ffffff; }
+  svg { flex-shrink: 0; }
+  main { background: #fff; padding: 16px 16px 88px; }
+  .subnav-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; }
+  .subnav-tab { flex-shrink: 0; height: 44px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid #cbd5e1; white-space: nowrap; }
+  .icon-row { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; }
+  input { width: 100%; height: 44px; font-size: 16px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 0 12px; }
+  .mf-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .mf-kpi-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kpi { background: #f7fafe; border: 1px solid #e2eaf3; border-radius: 10px; padding: 12px; }
+  .mf-bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #f7fafe; border-top: 1px solid #cbd5e1; padding: 6px 8px; }
+  .mf-bottom-nav a { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+</style></head><body>
+  <main>
+    <nav class="subnav-tabs" id="tabs">
+      <a class="subnav-tab">General</a>
+      <a class="subnav-tab">Brand</a>
+      <a class="subnav-tab" data-active="true">Connected Accounts</a>
+    </nav>
+    <div class="icon-row">
+      <svg width="20" height="20" viewBox="0 0 24 24"><rect width="24" height="24"/></svg>
+      <span>Crisp 20px icon preserved with flex-shrink: 0</span>
+    </div>
+    <input type="text" value="16px iOS anti-zoom input" />
+    <div class="mf-kpi-grid">
+      <div class="kpi">KPI 1</div>
+      <div class="kpi">KPI 2</div>
+      <div class="kpi">KPI 3 Full Span</div>
+    </div>
+  </main>
+  <nav class="mf-bottom-nav"><a>Home</a><a>Projects</a><a>Calendar</a><a>More</a></nav>
+  <script>
+    const t = document.getElementById('tabs');
+    const a = t.querySelector('[data-active="true"]');
+    if (a) t.scrollLeft = Math.max(0, a.offsetLeft - t.clientWidth / 2 + a.offsetWidth / 2);
+  </script>
+</body></html>`;
+
   const server = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    res.end(req.url === "/good" ? GOOD_HTML : BAD_HTML);
+    if (req.url === "/good") res.end(GOOD_HTML);
+    else if (req.url === "/bad-mobile") res.end(BAD_MOBILE_HTML);
+    else if (req.url === "/good-mobile") res.end(GOOD_MOBILE_HTML);
+    else res.end(BAD_HTML);
   });
 
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -1332,8 +1517,8 @@ async function runSelfTest() {
   const base = `http://127.0.0.1:${port}`;
 
   try {
-    console.log("Running ui-craft-enforcer built-in Chrome CDP self-test...\n");
-    const opts = parseArgs([
+    console.log("Running Wildwood ui-craft-enforcer built-in Chrome CDP self-test (Desktop + Mobile)...\n");
+    const desktopOpts = parseArgs([
       "--base",
       base,
       "--routes",
@@ -1343,12 +1528,28 @@ async function runSelfTest() {
       "--forbidden-colors",
       "#38bdf8",
       "--out",
-      path.join(os.tmpdir(), `ui-craft-selftest-${Date.now()}`),
+      path.join(os.tmpdir(), `ui-craft-selftest-d-${Date.now()}`),
     ]);
-    const { report } = await auditSite(opts);
-    const badRun = report.runs.find((r) => r.route === "/bad");
-    const goodRun = report.runs.find((r) => r.route === "/good");
-    const caughtRules = new Set((badRun?.violations || []).map((v) => v.rule));
+    const mobileOpts = parseArgs([
+      "--base",
+      base,
+      "--routes",
+      "/bad-mobile,/good-mobile",
+      "--viewports",
+      "390x844",
+      "--out",
+      path.join(os.tmpdir(), `ui-craft-selftest-m-${Date.now()}`),
+    ]);
+    const { report: dReport } = await auditSite(desktopOpts);
+    const { report: mReport } = await auditSite(mobileOpts);
+    const badRun = dReport.runs.find((r) => r.route === "/bad");
+    const goodRun = dReport.runs.find((r) => r.route === "/good");
+    const badMobRun = mReport.runs.find((r) => r.route === "/bad-mobile");
+    const goodMobRun = mReport.runs.find((r) => r.route === "/good-mobile");
+    const caughtRules = new Set([
+      ...(badRun?.violations || []).map((v) => v.rule),
+      ...(badMobRun?.violations || []).map((v) => v.rule),
+    ]);
 
     const expectedRules = [
       "NO_SQUARE_BOXES",
@@ -1367,19 +1568,29 @@ async function runSelfTest() {
       "EXCESSIVE_INTERNAL_CARD_VOID",
       "COMPACT_BAR_ORPHAN_WRAP",
       "ELEMENT_CLIPPED_OVERFLOW",
+      "MOBILE_TOUCH_TARGET_TOO_SMALL",
+      "MOBILE_INPUT_ZOOM_FLOOR",
+      "MOBILE_CRUSHED_SVG_ICON",
+      "MOBILE_BOTTOM_NAV_NOT_FIXED",
+      "MOBILE_CHROME_WIDTH_CRUSH",
+      "MOBILE_ACTIVE_TAB_OFFSCREEN",
+      "MOBILE_ORPHAN_KPI_CELL",
     ];
 
     const missing = expectedRules.filter((r) => !caughtRules.has(r));
     console.log("\n=== SELF-TEST RESULTS ===");
-    console.log(`Bad fixture violations caught: ${badRun?.violationCount ?? 0} (${caughtRules.size} distinct rules)`);
-    console.log(`Good fixture violations:       ${goodRun?.violationCount ?? -1} (expected 0)`);
+    console.log(`Desktop bad violations caught: ${badRun?.violationCount ?? 0}`);
+    console.log(`Mobile bad violations caught:  ${badMobRun?.violationCount ?? 0}`);
+    console.log(`Desktop good violations:       ${goodRun?.violationCount ?? -1} (expected 0)`);
+    console.log(`Mobile good violations:        ${goodMobRun?.violationCount ?? -1} (expected 0)`);
 
-    if (missing.length > 0 || (goodRun?.violationCount ?? 1) !== 0) {
+    if (missing.length > 0 || (goodRun?.violationCount ?? 1) !== 0 || (goodMobRun?.violationCount ?? 1) !== 0) {
       if (missing.length > 0) console.error("MISSING EXPECTED RULES:", missing);
-      if ((goodRun?.violationCount ?? 1) !== 0) console.error("UNEXPECTED VIOLATIONS ON GOOD FIXTURE:", goodRun?.violations);
+      if ((goodRun?.violationCount ?? 1) !== 0) console.error("UNEXPECTED DESKTOP GOOD VIOLATIONS:", goodRun?.violations);
+      if ((goodMobRun?.violationCount ?? 1) !== 0) console.error("UNEXPECTED MOBILE GOOD VIOLATIONS:", goodMobRun?.violations);
       process.exitCode = 1;
     } else {
-      console.log(`ALL ${expectedRules.length} CORE RULES VERIFIED + GOOD FIXTURE PASSED WITH 0 VIOLATIONS!`);
+      console.log(`ALL ${expectedRules.length} DESKTOP + MOBILE RULES VERIFIED + BOTH GOOD FIXTURES PASSED WITH 0 VIOLATIONS!`);
     }
   } finally {
     server.close();

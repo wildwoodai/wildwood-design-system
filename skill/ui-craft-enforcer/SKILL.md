@@ -59,7 +59,7 @@ The auditor inspects **every visible DOM element** at runtime (plus interactive 
 8. **`COMPACT_BAR_ORPHAN_WRAP`** — Zero single-word orphaned second lines inside dark header bars or compact preview headers.
 9. **`DOCUMENT_HORIZONTAL_OVERFLOW`** & **`ELEMENT_CLIPPED_OVERFLOW`** — Strictly `0px` horizontal document overflow and zero unintended clipping on nav tracks, preset bars, or pills.
 10. **`FORBIDDEN_BRAND_COLOR`** & **`THICK_BORDER_VIOLATION`** — Zero banned legacy/off-brand computed RGB values and zero borders thicker than `--max-border` (default `2px`, with optional `4px` left rail on open `<details>` accordions).
-11. **`MOBILE_TOUCH_TARGET_TOO_SMALL`** & **`MOBILE_HERO_BELOW_FOLD`** — Touch controls `>= 42px` (`44px` target) and key hero elements visible above the fold on mobile (`390×844`).
+11. **`MOBILE_BOTTOM_NAV_NOT_FIXED`**, **`MOBILE_CHROME_WIDTH_CRUSH`**, **`MOBILE_ACTIVE_TAB_OFFSCREEN`**, **`MOBILE_CRUSHED_SVG_ICON`**, **`MOBILE_INPUT_ZOOM_FLOOR`**, **`MOBILE_ORPHAN_KPI_CELL`**, **`MOBILE_TOUCH_TARGET_TOO_SMALL`**, & **`MOBILE_HERO_BELOW_FOLD`** — Enforces all 8 Wildwood Mobile Laws at `390×844`: fixed bottom nav inside viewport bottom, `>= 76%` usable mobile `<main>` width, active horizontal tabs scrolled into view, zero `< 10px` crushed SVG icons, `>= 16px` mobile input fonts, zero odd half-width KPI orphans, and `>= 42px` (`44px` target) touch controls.
 
 ### Phase 4 · Mandatory `1:1` Zoomed Visual Component Inspection
 **Never trust zoomed-out full-page thumbnails alone.** Small headers, pills, dropdowns, and inset bars look acceptable when shrunk to 20% scale while hiding glaring corner or alignment flaws.

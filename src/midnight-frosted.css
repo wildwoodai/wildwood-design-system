@@ -1,6 +1,6 @@
 /**
- * Midnight Navy · Frosted Glassmorphism UI (`v2027.3`)
- * Zero-dependency drop-in stylesheet.
+ * Wildwood Design System — Midnight Navy · Frosted Glassmorphism UI (`v2027.4`)
+ * Zero-dependency drop-in stylesheet (Desktop + Tablet + Edge-to-Edge Mobile Architecture).
  *
  * Core Invariants:
  * 1. Three-Layer Material Stack: Midnight Navy Stage -> Frosted Alabaster Chrome -> Solid #ffffff Content
@@ -8,7 +8,8 @@
  * 3. Paper-Thin 1px Diagonal Specular Rims (mask-composite: exclude) — ZERO thick double-bevels
  * 4. Strict Bilateral Symmetry & Equal-Track Grids (repeat(N, minmax(0, 1fr)), align-items: stretch)
  * 5. overflow: clip on outer frosted shells (preserves sticky sidebars & prevents pointed narrow corners)
- * 6. Full prefers-reduced-transparency & prefers-reduced-motion accessibility fallbacks
+ * 6. Mobile Edge-to-Edge Chrome Collapse (<= 768px), Fixed Thumb-Zone Bottom Nav, 44px Touch Floor, 16px Input Floor
+ * 7. Full prefers-reduced-transparency & prefers-reduced-motion accessibility fallbacks
  */
 
 :root {
@@ -101,6 +102,14 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
+}
+
+/* Mobile Law 4 — Universal anti-crush SVG guard inside flex containers */
+.mf-shell svg,
+.mf-mobile-header svg,
+.mf-mobile-drawer svg,
+.mf-bottom-nav svg {
+  flex-shrink: 0;
 }
 
 /* ============================================================================
@@ -584,8 +593,189 @@ details.mf-accordion[open] > summary {
 }
 
 /* ============================================================================
-   9. RESPONSIVE SYMMETRY & ANTI-POINTED-CORNER GUARDRAILS
+   9. MOBILE & TABLET ARCHITECTURE (Wildwood Mobile Laws 1–8)
    ============================================================================ */
+
+/* Sticky Frosted Mobile Header (concentric 10px on tablet, full-bleed 0px on phone) */
+.mf-mobile-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 12px;
+  border-radius: var(--mf-r-pane);
+  background: linear-gradient(180deg, rgba(247, 250, 254, 0.94) 0%, rgba(232, 240, 249, 0.92) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(15, 36, 66, 0.10);
+  color: var(--mf-ink-strong);
+  box-shadow: 0 2px 10px rgba(8, 24, 46, 0.06);
+}
+
+/* Fixed Frosted Bottom Tab Bar — MUST mount outside .mf-shell */
+.mf-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 45;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(247, 250, 254, 0.94) 0%, rgba(232, 240, 249, 0.92) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border-top: 1px solid rgba(15, 36, 66, 0.12);
+  box-shadow: 0 -6px 20px -8px rgba(5, 17, 34, 0.16);
+}
+
+.mf-bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 4px;
+  border-radius: var(--mf-r-control);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mf-ink-secondary);
+  text-decoration: none;
+}
+
+.mf-bottom-nav a[data-active="true"] {
+  color: var(--mf-royal-600);
+  background: rgba(31, 86, 152, 0.12);
+}
+
+/* High-Legibility Opaque-Frosted Mobile Drawer (zero underlying page text bleed) */
+.mf-mobile-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(312px, 86vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+  border: none;
+  border-right: 1px solid rgba(15, 36, 66, 0.14);
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(160deg, rgba(247, 250, 254, 0.985) 0%, rgba(235, 242, 251, 0.98) 100%);
+  color: var(--mf-ink-strong);
+  box-shadow: 0 28px 60px -14px rgba(2, 8, 20, 0.45);
+}
+
+.mf-mobile-drawer[data-chrome="navy"] {
+  background: linear-gradient(180deg, rgba(10, 27, 54, 0.98) 0%, rgba(6, 18, 38, 0.99) 100%);
+  border-right-color: rgba(255, 255, 255, 0.14);
+  color: var(--mf-ink-inverse);
+}
+
+.mf-mobile-drawer::backdrop {
+  background: rgba(5, 17, 34, 0.56);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.mf-mobile-drawer .mf-nav-item {
+  min-height: var(--mf-h-touch);
+  height: var(--mf-h-touch);
+  font-size: 14px;
+}
+
+.mf-mobile-drawer .mf-select {
+  height: var(--mf-h-touch);
+  padding: 0 40px 0 12px;
+  font-size: 16px;
+}
+
+/* Snap-Scroll Horizontal Subnav with Dynamic Edge-Fade Cues */
+.mf-subnav-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+  border-bottom: 1px solid var(--mf-border-hairline);
+  padding-bottom: 10px;
+}
+
+.mf-subnav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.mf-subnav-scroll[data-overflow-end="true"]:not([data-overflow-start="true"]) {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+}
+
+.mf-subnav-scroll[data-overflow-start="true"]:not([data-overflow-end="true"]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 26px, #000 100%);
+}
+
+.mf-subnav-scroll[data-overflow-start="true"][data-overflow-end="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 26px), transparent 100%);
+}
+
+.mf-subnav-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--mf-h-toolbar);
+  padding: 0 12px;
+  border-radius: var(--mf-r-control);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mf-ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+.mf-subnav-tab[data-active="true"] {
+  background: var(--mf-solid-white);
+  border-color: var(--mf-border-control);
+  color: var(--mf-royal-600);
+  font-weight: 600;
+}
+
+/* KPI Grid & Action Grid Helpers */
+.mf-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mf-grid-gap);
+  align-items: stretch;
+}
+
+.mf-action-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 1024px) {
   .mf-stage {
     padding: 12px;
@@ -594,21 +784,102 @@ details.mf-accordion[open] > summary {
   .mf-sidebar {
     display: none;
   }
+  .mf-mobile-header {
+    display: flex;
+  }
+  .mf-bottom-nav {
+    display: grid;
+  }
   .mf-topbar {
     border-radius: var(--mf-r-shell-clip) var(--mf-r-shell-clip) 0 0;
   }
-  .mf-card-grid-4 {
+  .mf-card-grid-4,
+  .mf-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
+  /* Edge-to-edge phone app chrome collapse */
+  .mf-stage--app {
+    padding: 0;
+    background: var(--mf-solid-white);
+  }
+  .mf-shell--app {
+    min-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+    background: var(--mf-solid-white);
+  }
+  .mf-shell--app::after {
+    display: none;
+  }
+  .mf-shell--app .mf-content-moat {
+    padding: 0;
+  }
+  .mf-shell--app .mf-content-pane {
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 16px 16px calc(88px + env(safe-area-inset-bottom));
+  }
+  .mf-mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-radius: 0;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  /* Universal 44px touch targets & 16px iOS anti-zoom input floor */
   .mf-btn,
   .mf-input,
-  .mf-select {
+  .mf-select,
+  .mf-subnav-tab,
+  .mf-pill-item {
+    min-height: var(--mf-h-touch);
     height: var(--mf-h-touch);
+  }
+  .mf-input,
+  .mf-select {
     font-size: 16px;
   }
+
+  /* Compact 2x2 KPI grid + odd-last full-span (zero half-width orphans) */
+  .mf-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .mf-kpi-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .mf-kpi-grid > .mf-card {
+    padding: 12px 14px;
+  }
+
+  /* Symmetric 2-column mobile action bar with primary/odd full-width span */
+  .mf-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .mf-action-grid > .mf-btn {
+    width: 100%;
+    padding: 0 10px;
+    white-space: normal;
+    text-align: center;
+  }
+  .mf-action-grid > .mf-btn-primary:first-child:nth-last-child(odd),
+  .mf-action-grid > .mf-btn-primary:only-child,
+  .mf-action-grid:not(:has(> .mf-btn-primary:first-child)) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .mf-card-grid-2,
   .mf-card-grid-3,
   .mf-card-grid-4 {
@@ -623,6 +894,10 @@ details.mf-accordion[open] > summary {
   .mf-shell,
   .mf-sidebar,
   .mf-topbar,
+  .mf-mobile-header,
+  .mf-mobile-drawer,
+  .mf-mobile-drawer::backdrop,
+  .mf-bottom-nav,
   .mf-pill-track,
   .mf-floating-dock,
   .mf-btn-primary,
@@ -632,11 +907,15 @@ details.mf-accordion[open] > summary {
     backdrop-filter: none !important;
   }
   .mf-shell,
-  .mf-topbar {
+  .mf-topbar,
+  .mf-mobile-header,
+  .mf-mobile-drawer,
+  .mf-bottom-nav {
     background: var(--mf-alabaster-50) !important;
     border-color: var(--mf-border-control) !important;
   }
-  [data-chrome="navy"] .mf-sidebar {
+  [data-chrome="navy"] .mf-sidebar,
+  .mf-mobile-drawer[data-chrome="navy"] {
     background: var(--mf-navy-850) !important;
   }
   .mf-pill-track,

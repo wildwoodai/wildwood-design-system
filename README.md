@@ -1,19 +1,22 @@
-# Midnight Navy · Frosted Glassmorphism UI & Design Enforcement Suite (`v2027.3`)
+# Wildwood Design System (`v2027.4`)
+
+### Midnight Navy · Frosted Glassmorphism UI, Mobile Layout Architecture & LLM Design Enforcement Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1f5698.svg)](./LICENSE)
-[![Live Demos](https://img.shields.io/badge/Live%20Demos-GitHub%20Pages-091d38.svg)](https://wildwoodai.github.io/midnight-frosted-ui/)
+[![Live Demos](https://img.shields.io/badge/Live%20Demos-GitHub%20Pages-091d38.svg)](https://wildwoodai.github.io/wildwood-design-system/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-08182e.svg)](./package.json)
 
 One unified, zero-dependency MIT open-source repository combining:
-1. **The Midnight Navy · Frosted Glassmorphism UI Design System (`v2027.3`)** — machine-readable tokens, canonical CSS, low monochrome Convex Squircle SVG refraction (zero rainbow RGB chromatic aberration), paper-thin `1px` specular rims, concentric corner parity, bilateral symmetry, and working zero-build HTML demos.
-2. **LLM Design-System Enforcement Heuristics & Rules** — quantified geometry laws, paired `DO / NEVER` concrete anti-patterns, and copy-pasteable workspace guardrails (`docs/DESIGN_SYSTEM.md`, `docs/DESIGN_ENFORCEMENT_HEURISTICS.md`).
-3. **Two Zero-Dependency Automated Auditors** — a **static source linter** (`bin/audit-design-system.mjs`, 12 rule families) and a **live headless-Chrome computed-DOM auditor** (`bin/audit-ui-dom.mjs`, 16+ runtime geometry/symmetry/pill/brand rules with `2×` Retina `1:1` PNG crops).
-4. **Two Bundled AI Coding Agent Skills** — `frosted-ui-adherence` (design-system implementation) and `ui-craft-enforcer` (live computed-DOM visual craft gate, usable with Midnight Frosted UI or any custom design system).
+1. **The Wildwood Design System (`v2027.4` · Midnight Navy · Frosted Glassmorphism)** — machine-readable desktop & mobile tokens, canonical CSS, low monochrome Convex Squircle SVG refraction (zero rainbow RGB chromatic aberration), paper-thin `1px` specular rims, concentric corner parity, bilateral symmetry, and working zero-build HTML demos.
+2. **Mobile Layout Architecture & Heuristics (`docs/MOBILE_DESIGN_AND_HEURISTICS.md`)** — 8 production-hardened mobile laws covering edge-to-edge chrome collapse (`<= 768px`), fixed thumb-zone bottom navigation, `44px` touch ergonomics, `16px` iOS anti-zoom input floor, anti-crush SVG icons, auto-centered snap-scroll subnavs with dynamic edge fades, compact 2×2 KPI grids with odd-last full-span, and symmetric mobile action grids.
+3. **LLM Design-System Enforcement Heuristics & Rules** — quantified geometry laws, paired `DO / NEVER` concrete anti-patterns, and copy-pasteable workspace guardrails (`docs/DESIGN_SYSTEM.md`, `docs/DESIGN_ENFORCEMENT_HEURISTICS.md`, `docs/MOBILE_DESIGN_AND_HEURISTICS.md`).
+4. **Two Zero-Dependency Automated Auditors** — a **static source linter** (`bin/audit-design-system.mjs`, **15 rule families** / 17 self-test assertions) and a **live headless-Chrome computed-DOM auditor** (`bin/audit-ui-dom.mjs`, **23 desktop + mobile runtime rules** with `2×` Retina `1:1` PNG crops).
+5. **Two Bundled AI Coding Agent Skills** — `frosted-ui-adherence` (design-system implementation) and `ui-craft-enforcer` (live computed-DOM visual craft gate, usable with Wildwood Design System or any custom design system).
 
 > **Try It Live Right Now (Zero Build Step):**
-> - **[Interactive Website Landing Demo](./demos/website-landing.html)** ([Live](https://wildwoodai.github.io/midnight-frosted-ui/demos/website-landing.html)) — How to apply Midnight Frosted UI to any marketing, SaaS, or product website.
-> - **[Interactive Web App Workspace Demo](./demos/scheduler-workspace.html)** ([Live](https://wildwoodai.github.io/midnight-frosted-ui/demos/scheduler-workspace.html)) — Full multi-view web application with Frost/Navy rail toggle, solid content pane, and floating capsule dock.
-> - **[Interactive Components, Optics & Symmetry Lab](./index.html)** ([Live](https://wildwoodai.github.io/midnight-frosted-ui/)) — Test low refraction vs. pure frost, concentric corners, equal-height grids, forms, accordions, and modals live.
+> - **[Interactive Website Landing Demo](./demos/website-landing.html)** ([Live](https://wildwoodai.github.io/wildwood-design-system/demos/website-landing.html)) — How to apply Wildwood Design System to any marketing, SaaS, or product website.
+> - **[Interactive Web App Workspace Demo](./demos/scheduler-workspace.html)** ([Live](https://wildwoodai.github.io/wildwood-design-system/demos/scheduler-workspace.html)) — Full multi-view web application with Frost/Navy rail toggle, solid content pane, and floating capsule dock.
+> - **[Interactive Components, Optics & Symmetry Lab](./index.html)** ([Live](https://wildwoodai.github.io/wildwood-design-system/)) — Test low refraction vs. pure frost, concentric corners, equal-height grids, forms, accordions, and modals live.
 
 ---
 
@@ -77,9 +80,9 @@ Clone the repo and open any file directly in Chrome, Safari, or Edge — or serv
 
 | Demo | Live Link | What You Can Try |
 |---|---|---|
-| [`demos/website-landing.html`](./demos/website-landing.html) | [Open Live Website Demo](https://wildwoodai.github.io/midnight-frosted-ui/demos/website-landing.html) | Complete product website template: sticky Frosted Alabaster header with concentric `9999px` nav pill track, `14px` frosted frames around `10px` solid white sheets, interactive hero preview region toggle, Smoked Midnight Navy comparison band, live **Monthly / Annual** pricing toggle, `4px` open-rail FAQ accordions, and a live **Low Refraction / Pure Frost / Solid Fallback** bottom dock. |
-| [`demos/scheduler-workspace.html`](./demos/scheduler-workspace.html) | [Open Live Web App Demo](https://wildwoodai.github.io/midnight-frosted-ui/demos/scheduler-workspace.html) | Multi-page productivity app (*Lumen Workspace*): toggle **Frosted Alabaster vs. Midnight Navy Rail**, switch **Low Refraction vs. Pure Frost**, filter queues & visual calendar, and open centered `14px` modals. |
-| [`index.html`](./index.html) | [Open Live Component Lab](https://wildwoodai.github.io/midnight-frosted-ui/) | Hands-on showcase of the palette, **Family A (Architectural) vs. Family B (Capsule `9999px`) Concentric Corner Parity**, equal-height symmetrical grids, uniform `40px` forms, accordions, and modals. |
+| [`demos/website-landing.html`](./demos/website-landing.html) | [Open Live Website Demo](https://wildwoodai.github.io/wildwood-design-system/demos/website-landing.html) | Complete product website template: sticky Frosted Alabaster header with concentric `9999px` nav pill track, `14px` frosted frames around `10px` solid white sheets, interactive hero preview region toggle, Smoked Midnight Navy comparison band, live **Monthly / Annual** pricing toggle, `4px` open-rail FAQ accordions, and a live **Low Refraction / Pure Frost / Solid Fallback** bottom dock. |
+| [`demos/scheduler-workspace.html`](./demos/scheduler-workspace.html) | [Open Live Web App Demo](https://wildwoodai.github.io/wildwood-design-system/demos/scheduler-workspace.html) | Multi-page productivity app (*Lumen Workspace*): toggle **Frosted Alabaster vs. Midnight Navy Rail**, switch **Low Refraction vs. Pure Frost**, filter queues & visual calendar, and open centered `14px` modals. |
+| [`index.html`](./index.html) | [Open Live Component Lab](https://wildwoodai.github.io/wildwood-design-system/) | Hands-on showcase of the palette, **Family A (Architectural) vs. Family B (Capsule `9999px`) Concentric Corner Parity**, equal-height symmetrical grids, uniform `40px` forms, accordions, and modals. |
 
 ---
 
@@ -162,9 +165,26 @@ Drop `src/midnight-frosted.css` and `src/convex-squircle-refract.js` into any HT
 
 ---
 
+## Mobile Layout Architecture & Heuristics (`<= 768px`)
+
+Full specification: **[`docs/MOBILE_DESIGN_AND_HEURISTICS.md`](./docs/MOBILE_DESIGN_AND_HEURISTICS.md)**
+
+Desktop frosted workspaces suffer severe regressions on `390×844` phones if desktop bezels simply stack vertically. Wildwood Design System solves mobile layout structurally with 8 hard laws:
+
+1. **Edge-to-Edge Chrome Collapse (`.mf-stage--app` / `.mf-shell--app`):** Collapses outer desktop stage/moat bezels to `0px` on `<= 768px` (yielding `358px` usable width on `390px` phones instead of `238px`), while preserving Frosted Alabaster glass on the sticky `56px` top bar, fixed bottom tab bar, and slide-out drawer.
+2. **Fixed Thumb-Zone Bottom Bar Outside `overflow: clip` (`.mf-bottom-nav`):** Always mount bottom nav and `<dialog>` drawers outside `.mf-shell` so `overflow: clip` and shell child rules never override `position: fixed`, with `calc(88px + env(safe-area-inset-bottom))` main clearance.
+3. **Touch Floor (`>= 44px`) & iOS Anti-Zoom Floor (`16px`):** Every tappable control meets `44px` height; every mobile `<input>`, `<select>`, and `<textarea>` enforces `font-size: 16px`.
+4. **Universal SVG Anti-Crush (`svg { flex-shrink: 0; }`):** Prevents flex containers from squishing icons into `3–7px` dots next to wrapped copy.
+5. **Auto-Centered Snap-Scroll Subnavs (`.mf-subnav-scroll`):** Horizontally centers active tabs via `track.scrollLeft` on navigation (zero vertical jump) and renders `[data-overflow-start]` / `[data-overflow-end]` fade masks only when overflow exists.
+6. **Compact 2×2 KPI Grids + Odd-Last Full-Span (`.mf-kpi-grid`):** Cuts vertical KPI towers in half and eliminates half-width 3rd-card orphans (`> :last-child:nth-child(odd) { grid-column: 1 / -1; }`).
+7. **Symmetric 2-Column Mobile Action Bars (`.mf-action-grid`):** Replaces ragged flex-wrapped staircases with equal-width 2-column button grids where odd-count primary CTAs span full width cleanly.
+8. **Opaque-Frosted Drawers (`.mf-mobile-drawer`) & Dot-Indicator Month Calendars:** `0.985` light / `0.98` navy drawer opacity eliminates underlying text bleed, with `44px` rows, `40px` select chevron clearance, and compact semantic dots in 7-column mobile calendar cells.
+
+---
+
 ## Two-Layer Automated Enforcement Suite (Zero External Dependencies)
 
-Run the entire verification suite (static 14-assertion self-test + strict audit of this repo + live headless-Chrome 16-rule DOM self-test):
+Run the entire verification suite (static **17-assertion** self-test + strict audit of this repo + live headless-Chrome **23-rule Desktop + Mobile** DOM self-test):
 
 ```bash
 npm test
@@ -173,14 +193,14 @@ npm test
 ### Layer 1 · Static Source Conformance Linter (`bin/audit-design-system.mjs`, Node `>= 20`)
 
 ```bash
-# Run built-in 14-assertion self-test + strict audit of this repo
+# Run built-in 17-assertion self-test + strict audit of this repo
 npm run test:static
 
-# Audit any project's CSS, HTML, or TSX files in strict v2027.3 mode
+# Audit any project's CSS, HTML, or TSX files in strict v2027.4 mode
 node ./bin/audit-design-system.mjs --strict /path/to/your-site/src
 ```
 
-Checks 12 rule families automatically:
+Checks **15 rule families** automatically:
 1. `LEGACY_HEX_ZERO` — blocks off-palette legacy hexes
 2. `NO_PASTEL_OR_NEON_ON_FROSTED` — bans pastel baby-blue outer backdrops & neon cyan CTAs
 3. `NO_RGB_CHROMATIC_ABERRATION` — rejects `<feColorMatrix>` rainbow RGB channel splitting
@@ -193,13 +213,16 @@ Checks 12 rule families automatically:
 10. `NO_UNEQUAL_CARD_GRID_TRACKS` — enforces equal fractional tracks in multi-column card grids
 11. `NO_HARDCODED_DOCK_LEFT_OFFSET` — forbids eyeballed pixel `left:` on floating docks
 12. `REDUCED_TRANSPARENCY_REQUIRED` / `REDUCED_MOTION_REQUIRED` / `NO_INLINE_MIN_HEIGHT_OVERRIDE`
+13. `MOBILE_FIXED_NAV_OVERRIDDEN` — catches bottom nav forced to `position: relative/static` or blanket shell child rules
+14. `MOBILE_INPUT_FONT_BELOW_16PX` — catches `< 16px` mobile form input fonts that trigger iOS Safari zoom
+15. `MOBILE_DRAWER_ROW_TOO_SHORT` — catches `< 42px` mobile drawer navigation rows
 
 ### Layer 2 · Live Headless-Chrome Computed-DOM Auditor (`bin/audit-ui-dom.mjs`, Node `>= 22`)
 
-Static CSS linters cannot catch cascading stylesheet collisions, flex-crushed multi-line pills, stretched mobile badges, uneven desktop card heights, hollow section headers, or clipped tracks. The built-in CDP auditor launches real Chrome/Chromium over native WebSocket (zero Playwright/Puppeteer install required), audits every visible element across Desktop (`1440×900`), Narrow (`900×900`), and Mobile (`390×844`) — including interactive tabs, menus, and drawers — and saves **`2×` Retina `1:1` zoomed PNG crops** of every violation and spotlight component.
+Static CSS linters cannot catch cascading stylesheet collisions, flex-crushed multi-line pills, stretched mobile badges, crushed 3px SVG icons, offscreen active tabs, untrapped fixed bottom navs, uneven desktop card heights, hollow section headers, or clipped tracks. The built-in CDP auditor launches real Chrome/Chromium over native WebSocket (zero Playwright/Puppeteer install required), audits every visible element across Desktop (`1440×900`), Narrow (`900×900`), and Mobile (`390×844`) — including interactive tabs, menus, and drawers — and saves **`2×` Retina `1:1` zoomed PNG crops** of every violation and spotlight component.
 
 ```bash
-# Run built-in live Chrome self-test verifying all 16 core rules against /bad & /good fixtures
+# Run built-in live Chrome self-test verifying all 23 Desktop + Mobile rules against /bad & /good fixtures
 npm run test:dom
 
 # Audit any running local dev server or staging/production URL
@@ -232,9 +255,15 @@ node ./bin/audit-ui-dom.mjs --config ./ui-craft.config.json --crops --strict
 | `HOLLOW_UPPER_RIGHT_HEADER` | Narrow left-aligned section headers leaving an empty upper-right pocket on desktop |
 | `EXCESSIVE_INTERNAL_CARD_VOID` | Giant vertical blank gaps (`> 78px`) inside stretched cards/panels |
 | `COMPACT_BAR_ORPHAN_WRAP` | Single-word orphaned 2nd-line wraps in dark preview/card header bars |
-| `DOCUMENT_HORIZONTAL_OVERFLOW` & `ELEMENT_CLIPPED_OVERFLOW` | Horizontal page overflow (`scrollWidth > innerWidth`) or unexpected clipping on nav/preset bars |
+| `DOCUMENT_HORIZONTAL_OVERFLOW` & `ELEMENT_CLIPPED_OVERFLOW` | Horizontal page overflow (`scrollWidth > innerWidth`) or unexpected clipping on non-scrollable nav/preset bars |
 | `FORBIDDEN_BRAND_COLOR` & `THICK_BORDER_VIOLATION` | Banned legacy/off-brand computed RGB values and borders thicker than `--max-border` (default `2px`; `4px` left rail allowed on open `<details>`) |
-| `MOBILE_TOUCH_TARGET_TOO_SMALL` & `MOBILE_HERO_BELOW_FOLD` | Touch controls under `42px` (`44px` target) or hero media/CTA pushed below the fold on mobile (`--check-mobile-hero`) |
+| `MOBILE_BOTTOM_NAV_NOT_FIXED` | Mobile bottom navigation bar pushed out of fixed viewport bottom by shell overrides or `overflow: clip` |
+| `MOBILE_CHROME_WIDTH_CRUSH` | Mobile `<main>` usable inner width crushed below `76%` of phone viewport due to stacked desktop bezels |
+| `MOBILE_ACTIVE_TAB_OFFSCREEN` | Active tab inside a horizontally scrollable subnav/tablist clipped outside the visible track bounds |
+| `MOBILE_CRUSHED_SVG_ICON` | Visible `<svg>` icon squished below `10px` inside a flex row due to missing `flex-shrink: 0` |
+| `MOBILE_INPUT_ZOOM_FLOOR` | Visible mobile `<input>`, `<select>`, or `<textarea>` with computed `font-size < 15.5px` (triggers iOS Safari zoom) |
+| `MOBILE_ORPHAN_KPI_CELL` | 2-column mobile KPI grid leaving an odd final KPI card stranded at half width instead of spanning `1 / -1` |
+| `MOBILE_TOUCH_TARGET_TOO_SMALL` & `MOBILE_HERO_BELOW_FOLD` | Touch controls under `42px` (`44px` target) across buttons/tabs/segmented/drawer/bottom-nav or hero media/CTA pushed below the fold (`--check-mobile-hero`) |
 
 ---
 
@@ -258,7 +287,7 @@ cp -R ./skill/ui-craft-enforcer .agents/skills/ui-craft-enforcer
 - **`ui-craft-enforcer`** ([`skill/ui-craft-enforcer/SKILL.md`](./skill/ui-craft-enforcer/SKILL.md)) — Runs the 5-phase live headless-Chrome computed-DOM audit (`audit-ui-dom.mjs --crops --strict`) and `1:1` Retina crop inspection across any website or web app.
 
 Then prompt your agent in any project:
-> *"Use `frosted-ui-adherence` and `ui-craft-enforcer` from `https://github.com/wildwoodai/midnight-frosted-ui` to implement and verify this interface."*
+> *"Use `frosted-ui-adherence` and `ui-craft-enforcer` from `https://github.com/wildwoodai/wildwood-design-system` to implement and verify this desktop & mobile interface."*
 
 ---
 

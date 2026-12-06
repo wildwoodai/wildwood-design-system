@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Midnight Frosted UI — Automated Design System Linter (v2027.3)
- * Mechanically enforces Midnight Navy · Frosted Glassmorphism rules so
- * engineers and LLMs never drift from optics, concentric parity, or symmetry.
+ * Wildwood Design System — Automated Design System Linter (v2027.4)
+ * Mechanically enforces Midnight Navy · Frosted Glassmorphism + Mobile Layout rules so
+ * engineers and LLMs never drift from optics, concentric parity, symmetry, or mobile ergonomics.
  *
  * Usage:
  *   node bin/audit-design-system.mjs                     # Audit default project dirs
- *   node bin/audit-design-system.mjs --strict <path...>  # Strict v2027.3 gate on specific files/dirs
+ *   node bin/audit-design-system.mjs --strict <path...>  # Strict v2027.4 gate on specific files/dirs
  *   node bin/audit-design-system.mjs --self-test         # Verify every rule catches violations accurately
  */
 
@@ -299,6 +299,92 @@ export function auditContent(filePath, content, options = {}) {
         }
       }
     }
+
+    // Rule 13: MOBILE_FIXED_NAV_OVERRIDDEN (bottom nav must remain position: fixed, never stripped by relative/static or blanket shell child rule)
+    if (/(?:^|[\s.>])(bottom-nav|mf-bottom-nav|suite-bottom-nav)\b/i.test(blk.selector)) {
+      const posRe = /position\s*:\s*(relative|static)\b/i;
+      const pm = posRe.exec(blk.body);
+      if (pm) {
+        add(
+          'ERROR',
+          'MOBILE_FIXED_NAV_OVERRIDDEN',
+          lineNumberAt(content, blk.bodyOffset + pm.index),
+          `"${blk.selector}" sets position: ${pm[1]}, breaking fixed thumb-zone bottom navigation on mobile. Use position: fixed and mount outside overflow: clip shells.`
+        );
+      }
+    }
+    if (/\.(frosted-shell|app-shell|suite-shell|mf-shell)\s*>\s*(?:\*|:not\([^)]*\))$/i.test(blk.selector) && !/bottom-nav/i.test(blk.selector)) {
+      const posRe = /position\s*:\s*relative\b/i;
+      const pm = posRe.exec(blk.body);
+      if (pm) {
+        add(
+          strict ? 'ERROR' : 'WARN',
+          'MOBILE_FIXED_NAV_OVERRIDDEN',
+          lineNumberAt(content, blk.bodyOffset + pm.index),
+          `Blanket direct-child selector "${blk.selector}" sets position: relative without excluding .bottom-nav/.mobile-drawer, risking breaking fixed mobile navigation.`
+        );
+      }
+    }
+
+    // Rule 15: MOBILE_DRAWER_ROW_TOO_SHORT (drawer nav links/buttons must be >= 42px / 44px touch target)
+    if (/(mobile-drawer|mf-mobile-drawer)[\s\S]*\.(nav-link|nav-item|nav-roadmap-item)\b/i.test(blk.selector)) {
+      const hRe = /(?:^|[;\s])(?:min-)?height\s*:\s*([0-9.]+)px\s*;/gi;
+      let hm;
+      while ((hm = hRe.exec(blk.body)) !== null) {
+        const px = parseFloat(hm[1]);
+        if (px > 0 && px < 42) {
+          add(
+            'ERROR',
+            'MOBILE_DRAWER_ROW_TOO_SHORT',
+            lineNumberAt(content, blk.bodyOffset + hm.index),
+            `Mobile drawer navigation row "${blk.selector}" sets height ${px}px (< 42px floor; use >= 44px touch target).`
+          );
+        }
+      }
+    }
+  }
+
+  // Rule 14: MOBILE_INPUT_FONT_BELOW_16PX (mobile media queries setting input/select/textarea font-size < 16px trigger iOS Safari auto-zoom)
+  for (const chunk of cssChunks) {
+    const stripped = chunk.text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+    const mediaRe = /@media[^{]*max-width\s*:\s*(\d+)px[^{]*\{/gi;
+    let mm;
+    while ((mm = mediaRe.exec(stripped)) !== null) {
+      const maxW = parseInt(mm[1], 10);
+      if (maxW > 768) continue;
+      // Brace-match the media block body
+      let depth = 1;
+      let pos = mm.index + mm[0].length;
+      const bodyStart = pos;
+      while (pos < stripped.length && depth > 0) {
+        if (stripped[pos] === '{') depth++;
+        else if (stripped[pos] === '}') depth--;
+        pos++;
+      }
+      const mediaBody = stripped.slice(bodyStart, pos - 1);
+      const innerRe = /([^{}@;]+)\{([^{}]+)\}/g;
+      let ib;
+      while ((ib = innerRe.exec(mediaBody)) !== null) {
+        const sel = ib[1].trim();
+        const body = ib[2];
+        if (/(?:^|[\s,>])(input|select|textarea|\.mf-input|\.mf-select)\b/i.test(sel) && !/checkbox|radio|color|range/i.test(sel)) {
+          const fsRe = /font-size\s*:\s*([0-9.]+)(px|rem)\s*;/gi;
+          let fm2;
+          while ((fm2 = fsRe.exec(body)) !== null) {
+            const val = parseFloat(fm2[1]);
+            const pxEq = fm2[2].toLowerCase() === 'rem' ? val * 16 : val;
+            if (pxEq > 0 && pxEq < 16) {
+              add(
+                'ERROR',
+                'MOBILE_INPUT_FONT_BELOW_16PX',
+                lineNumberAt(content, chunk.offset + bodyStart + ib.index + ib[1].length + 1 + fm2.index),
+                `Mobile form control "${sel}" uses font-size ${fm2[1]}${fm2[2]} (< 16px), triggering iOS Safari auto-zoom on focus. Use font-size: 16px.`
+              );
+            }
+          }
+        }
+      }
+    }
   }
 
   // Rule 12: NO_INLINE_MIN_HEIGHT_OVERRIDE in JSX/TSX (breaks uniform sibling toolbar alignment)
@@ -454,7 +540,28 @@ function runSelfTest() {
       expectRule: 'NO_INLINE_MIN_HEIGHT_OVERRIDE',
     },
     {
-      name: 'Passes 100% compliant v2027.3 Midnight Navy Frosted CSS',
+      name: 'Catches mobile fixed bottom-nav overridden to relative',
+      file: 'mobile.css',
+      strict: true,
+      content: '.mf-bottom-nav { position: relative; }',
+      expectRule: 'MOBILE_FIXED_NAV_OVERRIDDEN',
+    },
+    {
+      name: 'Catches mobile form input font-size below 16px iOS anti-zoom floor',
+      file: 'mobile.css',
+      strict: true,
+      content: '@media (max-width: 768px) { input { font-size: 14px; } }',
+      expectRule: 'MOBILE_INPUT_FONT_BELOW_16PX',
+    },
+    {
+      name: 'Catches mobile drawer navigation row below 42px touch target floor',
+      file: 'mobile.css',
+      strict: true,
+      content: '.mobile-drawer .nav-link { min-height: 31px; }',
+      expectRule: 'MOBILE_DRAWER_ROW_TOO_SHORT',
+    },
+    {
+      name: 'Passes 100% compliant v2027.4 Wildwood Design System Desktop + Mobile CSS',
       file: 'clean.css',
       strict: true,
       content: `
@@ -464,6 +571,9 @@ function runSelfTest() {
         .btn-navy { border-radius: 8px; background: linear-gradient(180deg, #1f5698, #153d72); color: #ffffff; }
         .frosted-float { border-radius: 9999px; }
         .frosted-float .btn-navy { border-radius: 9999px; }
+        .mf-bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; }
+        .mobile-drawer .nav-link { min-height: 44px; }
+        @media (max-width: 768px) { input, select { font-size: 16px; } }
         @media (prefers-reduced-transparency: reduce) { .frosted-shell { backdrop-filter: none; background: #f7fafe; } }
         @media (prefers-reduced-motion: reduce) { * { transition: none; transform: none; } }
       `,
@@ -532,7 +642,7 @@ if (args.includes('--self-test')) {
   }
 
   console.log(
-    `\nDesign System Audit (${strict ? 'STRICT v2027.3' : 'WORKSPACE'}): scanned ${files.length} files — ${totalErrors} error(s), ${totalWarnings} advisory warning(s).`
+    `\nWildwood Design System Audit (${strict ? 'STRICT v2027.4' : 'WORKSPACE'}): scanned ${files.length} files — ${totalErrors} error(s), ${totalWarnings} advisory warning(s).`
   );
   if (totalErrors > 0) process.exit(1);
 }
